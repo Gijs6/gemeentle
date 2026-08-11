@@ -8,6 +8,9 @@ import data.gemeente_info as gemeente_info
 
 EPOCH = date(2026, 5, 28)
 
+MAX_DAY_SESSIONS = 60
+MAX_HISTORY_ENTRIES = 120
+
 HINTS = [
     "vlag_wapen",
     "kaart",
@@ -43,61 +46,46 @@ def get_revealed_indices(gemeente, hints_revealed, max_hints):
     return set(positions[:count])
 
 
-def get_daily_gemeente():
-    gemeenten = get_shuffled_gemeenten()
-    if current_app.debug and "dev_gemeente" in session:
+def today_index():
+    return (date.today() - EPOCH).days
+
+
+def gemeente_for_day(day_index, allow_dev_override=False):
+    if allow_dev_override and current_app.debug and "dev_gemeente" in session:
         return session["dev_gemeente"]
-    day = (date.today() - EPOCH).days
-    return gemeenten[day % len(gemeenten)]
-
-
-def gemeente_for_day(day):
     gemeenten = get_shuffled_gemeenten()
-    return gemeenten[day % len(gemeenten)]
+    return gemeenten[day_index % len(gemeenten)]
 
 
-def get_state():
-    today = str(date.today())
-    gemeente = get_daily_gemeente()
+def _touch_day_order(day_index):
+    order = session.get("day_order", [])
+    if day_index in order:
+        order.remove(day_index)
+    order.append(day_index)
 
-    if session.get("date") != today or session.get("gemeente") != gemeente:
-        session["date"] = today
-        session["gemeente"] = gemeente
-        session["guesses"] = []
-        session["result"] = "playing"
-        session["hints_revealed"] = 1
-    info = gemeente_info.get(gemeente)
-    hints_revealed = session["hints_revealed"]
+    while len(order) > MAX_DAY_SESSIONS:
+        evicted = order.pop(0)
+        session.pop(f"day_{evicted}", None)
 
-    return {
-        "date": session["date"],
-        "guesses": session["guesses"],
-        "result": session["result"],
-        "gemeente": gemeente,
-        "hints_revealed": hints_revealed,
-        "max_hints": len(HINTS),
-        "hints": build_hints(info, hints_revealed),
-        "has_data": bool(info.get("vlag") or info.get("wapen")),
-        "day_number": (date.today() - EPOCH).days + 1,
-        "revealed_indices": get_revealed_indices(gemeente, hints_revealed, len(HINTS)),
-        "error": None,
-        "is_archive": False,
-        "archive_day": None,
-    }
+    session["day_order"] = order
 
 
-def get_archive_state(day):
-    gemeente = gemeente_for_day(day)
-    session_key = f"archive_{day}"
+def get_day_state(day_index):
+    is_today = day_index == today_index()
+    gemeente = gemeente_for_day(day_index, allow_dev_override=is_today)
+    session_key = f"day_{day_index}"
 
     if session_key not in session:
         session[session_key] = {"guesses": [], "result": "playing", "hints_revealed": 1}
+
+    _touch_day_order(day_index)
+    session.modified = True
 
     game_data = session[session_key]
     info = gemeente_info.get(gemeente)
 
     return {
-        "date": str(EPOCH + timedelta(days=day)),
+        "date": str(EPOCH + timedelta(days=day_index)),
         "guesses": game_data["guesses"],
         "result": game_data["result"],
         "gemeente": gemeente,
@@ -105,25 +93,28 @@ def get_archive_state(day):
         "max_hints": len(HINTS),
         "hints": build_hints(info, game_data["hints_revealed"]),
         "has_data": bool(info.get("vlag") or info.get("wapen")),
-        "day_number": day + 1,
+        "day_number": day_index + 1,
         "revealed_indices": get_revealed_indices(
             gemeente, game_data["hints_revealed"], len(HINTS)
         ),
         "error": None,
-        "is_archive": True,
-        "archive_day": day,
+        "is_archive": not is_today,
+        "day_date": EPOCH + timedelta(days=day_index),
     }
 
 
 def record_result(date_str, result, guesses):
     history = session.get("history", {})
     history[date_str] = {"result": result, "guesses": guesses}
+    if len(history) > MAX_HISTORY_ENTRIES:
+        for key in sorted(history)[: len(history) - MAX_HISTORY_ENTRIES]:
+            del history[key]
     session["history"] = history
 
 
-def submit_archive_guess(day, guess):
-    state = get_archive_state(day)
-    session_key = f"archive_{day}"
+def submit_guess(day_index, guess):
+    state = get_day_state(day_index)
+    session_key = f"day_{day_index}"
     game_data = session[session_key]
 
     if state["result"] != "playing":
@@ -140,7 +131,7 @@ def submit_archive_guess(day, guess):
 
     guesses = game_data["guesses"] + [guess]
     game_data["guesses"] = guesses
-    date_str = str(EPOCH + timedelta(days=day))
+    date_str = str(EPOCH + timedelta(days=day_index))
 
     if guess.lower() == state["gemeente"].lower():
         game_data["result"] = "won"
@@ -153,7 +144,7 @@ def submit_archive_guess(day, guess):
 
     session[session_key] = game_data
     session.modified = True
-    return get_archive_state(day)
+    return get_day_state(day_index)
 
 
 def build_hints(info, revealed):
@@ -184,34 +175,3 @@ def get_valid_names():
     if _valid_names is None:
         _valid_names = {n.lower() for n in gemeente_info.names()}
     return _valid_names
-
-
-def submit_guess(guess):
-    state = get_state()
-    if state["result"] != "playing":
-        return state
-
-    guess = guess.strip()
-    if guess.lower() not in get_valid_names():
-        state["error"] = "invalid"
-        return state
-
-    if any(g.lower() == guess.lower() for g in session["guesses"]):
-        state["error"] = "duplicate"
-        return state
-
-    guesses = session["guesses"] + [guess]
-    session["guesses"] = guesses
-
-    if guess.lower() == state["gemeente"].lower():
-        session["result"] = "won"
-        record_result(session["date"], "won", len(guesses))
-    else:
-        hints_revealed = min(session["hints_revealed"] + 1, len(HINTS))
-        session["hints_revealed"] = hints_revealed
-        if len(guesses) >= len(HINTS):
-            session["result"] = "lost"
-            record_result(session["date"], "lost", len(guesses))
-
-    session.modified = True
-    return get_state()

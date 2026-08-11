@@ -25,7 +25,7 @@
                         {% set label = d.date | strftime("%-d %B %Y") + ", niet gespeeld" %}
                     {% endif %}
                     <li class="calendar-day">
-                        <a href="{{ url_for('game.archief_dag', day=d.day) }}"
+                        <a href="{{ url_for('game.dag', day=d.date) }}"
                            class="calendar-cell {{ cls }}"
                            aria-label="{{ label }}">
                             <span class="calendar-cell__day" aria-hidden="true">{{ d.date.day }}</span>

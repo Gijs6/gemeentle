@@ -278,18 +278,25 @@ function openDialog(id) {
 }
 
 function initDialogs() {
-    document.querySelectorAll("[data-dialog]").forEach((btn) => {
-        btn.addEventListener("click", () => openDialog(btn.dataset.dialog));
-    });
+    // Delegated on document (not the individual buttons/dialogs) so this
+    // keeps working after htmx boosted navigations replace the whole body
+    // with fresh dialog markup — init() only runs once per real page load.
+    document.addEventListener("click", (e) => {
+        const openBtn = e.target.closest("[data-dialog]");
+        if (openBtn) {
+            openDialog(openBtn.dataset.dialog);
+            return;
+        }
 
-    document.querySelectorAll(".dialog-close").forEach((btn) => {
-        btn.addEventListener("click", () => btn.closest("dialog")?.close());
-    });
+        const closeBtn = e.target.closest(".dialog-close");
+        if (closeBtn) {
+            closeBtn.closest("dialog")?.close();
+            return;
+        }
 
-    document.querySelectorAll("dialog").forEach((dialog) => {
-        dialog.addEventListener("click", (e) => {
-            if (e.target === dialog) dialog.close();
-        });
+        if (e.target instanceof HTMLElement && e.target.tagName === "DIALOG") {
+            e.target.close();
+        }
     });
 }
 
