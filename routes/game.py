@@ -64,11 +64,15 @@ def proxy_image(url):
     path = _cached_image_path(images_dir, digest)
     if path is None:
         r = _fetch_image(url)
-        content_type = r.headers.get("Content-Type", "image/svg+xml").split(";")[0].strip()
+        content_type = (
+            r.headers.get("Content-Type", "image/svg+xml").split(";")[0].strip()
+        )
         ext = mimetypes.guess_extension(content_type) or ""
         path = os.path.join(images_dir, f"{digest}{ext}")
 
-        fd, tmp_path = tempfile.mkstemp(dir=images_dir, prefix=f".{digest}", suffix=".tmp")
+        fd, tmp_path = tempfile.mkstemp(
+            dir=images_dir, prefix=f".{digest}", suffix=".tmp"
+        )
         with os.fdopen(fd, "wb") as f:
             f.write(r.content)
         os.replace(tmp_path, path)
