@@ -1,6 +1,12 @@
 {% extends "skeleton.jinja" %}
 
-{% block title %}{% if is_archive %}Archief #{{ day_number }}{% else %}Vandaag{% endif %}{% endblock %}
+{% block title %}
+    {% if is_archive %}
+        Archief #{{ day_number }}
+    {% else %}
+        Vandaag
+    {% endif %}
+{% endblock %}
 
 {% block body_content %}
     <div class="game-layout">

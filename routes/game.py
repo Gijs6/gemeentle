@@ -124,7 +124,9 @@ def dag_img(day, kind):
     day_index = (day - EPOCH).days
     if day_index > today_index() or day_index < 0:
         abort(404)
-    gemeente = gemeente_for_day(day_index, allow_dev_override=(day_index == today_index()))
+    gemeente = gemeente_for_day(
+        day_index, allow_dev_override=(day_index == today_index())
+    )
     url = gemeente_info.get(gemeente).get(kind)
     if not url:
         abort(404)
