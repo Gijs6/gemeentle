@@ -1,4 +1,8 @@
-import threading
+import glob
+import hashlib
+import mimetypes
+import os
+import tempfile
 from datetime import date, timedelta
 
 import requests as http
@@ -27,19 +31,19 @@ ALLOWED_IMG_KINDS = {"vlag", "wapen", "kaart"}
 
 IMG_FETCH_ATTEMPTS = 3
 
-_image_cache = {}
-_image_cache_lock = threading.Lock()
+
+def _image_cache_dir():
+    path = os.path.join(current_app.instance_path, "images")
+    os.makedirs(path, exist_ok=True)
+    return path
 
 
-def proxy_image(url):
-    cached = _image_cache.get(url)
-    if cached is not None:
-        content, content_type = cached
-        resp = make_response(content)
-        resp.headers["Content-Type"] = content_type
-        resp.headers["Cache-Control"] = "public, max-age=86400"
-        return resp
+def _cached_image_path(images_dir, digest):
+    matches = glob.glob(os.path.join(images_dir, f"{digest}.*"))
+    return matches[0] if matches else None
 
+
+def _fetch_image(url):
     r = None
     for attempt in range(IMG_FETCH_ATTEMPTS):
         try:
@@ -50,12 +54,30 @@ def proxy_image(url):
             r = None
     if r is None:
         abort(502)
+    return r
 
-    content_type = r.headers.get("Content-Type", "image/svg+xml")
-    with _image_cache_lock:
-        _image_cache[url] = (r.content, content_type)
 
-    resp = make_response(r.content)
+def proxy_image(url):
+    images_dir = _image_cache_dir()
+    digest = hashlib.sha256(url.encode()).hexdigest()
+
+    path = _cached_image_path(images_dir, digest)
+    if path is None:
+        r = _fetch_image(url)
+        content_type = r.headers.get("Content-Type", "image/svg+xml").split(";")[0].strip()
+        ext = mimetypes.guess_extension(content_type) or ""
+        path = os.path.join(images_dir, f"{digest}{ext}")
+
+        fd, tmp_path = tempfile.mkstemp(dir=images_dir, prefix=f".{digest}", suffix=".tmp")
+        with os.fdopen(fd, "wb") as f:
+            f.write(r.content)
+        os.replace(tmp_path, path)
+
+    content_type = mimetypes.guess_type(path)[0] or "application/octet-stream"
+    with open(path, "rb") as f:
+        content = f.read()
+
+    resp = make_response(content)
     resp.headers["Content-Type"] = content_type
     resp.headers["Cache-Control"] = "public, max-age=86400"
     return resp
