@@ -1,4 +1,4 @@
-FROM python:3.14
+FROM python:3.15
 
 RUN apt-get update && apt-get install -y locales \
     && sed -i '/nl_NL.UTF-8/s/^# //g' /etc/locale.gen \
