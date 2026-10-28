@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from flask import Flask, render_template
 from werkzeug.middleware.proxy_fix import ProxyFix
 from routes import register_routes
+from utils.errors import register_errors
 from utils.filters import register_filters
 
 locale.setlocale(locale.LC_TIME, "nl_NL.UTF-8")
@@ -13,6 +14,7 @@ locale.setlocale(locale.LC_TIME, "nl_NL.UTF-8")
 load_dotenv(override=True)
 
 app = Flask(__name__)
+register_errors(app, "gemeentle")
 app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
 
 app.secret_key = os.getenv("SECRET_KEY", os.urandom(100).hex())
