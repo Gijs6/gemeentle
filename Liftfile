@@ -1,4 +1,7 @@
-name: gemeentle
-image: gijs6/gemeentle
 registry: ghcr.io
 host: dec
+services:
+  - name: gemeentle
+    image: gijs6/gemeentle
+  - name: stationdle
+    image: gijs6/stationdle

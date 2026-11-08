@@ -1,0 +1,58 @@
+[
+	{
+		"name": "Amsterdam Centraal",
+		"lat": 52.3791,
+		"lon": 4.9003,
+		"provincie": "Noord-Holland",
+		"gemeente": "Amsterdam"
+	},
+	{
+		"name": "Utrecht Centraal",
+		"lat": 52.0894,
+		"lon": 5.1101,
+		"provincie": "Utrecht",
+		"gemeente": "Utrecht"
+	},
+	{
+		"name": "Rotterdam Centraal",
+		"lat": 51.9249,
+		"lon": 4.469,
+		"provincie": "Zuid-Holland",
+		"gemeente": "Rotterdam"
+	},
+	{
+		"name": "Den Haag Centraal",
+		"lat": 52.0806,
+		"lon": 4.325,
+		"provincie": "Zuid-Holland",
+		"gemeente": "Den Haag"
+	},
+	{
+		"name": "Groningen",
+		"lat": 53.2105,
+		"lon": 6.5641,
+		"provincie": "Groningen",
+		"gemeente": "Groningen"
+	},
+	{
+		"name": "Eindhoven Centraal",
+		"lat": 51.4433,
+		"lon": 5.4797,
+		"provincie": "Noord-Brabant",
+		"gemeente": "Eindhoven"
+	},
+	{
+		"name": "Zwolle",
+		"lat": 52.505,
+		"lon": 6.092,
+		"provincie": "Overijssel",
+		"gemeente": "Zwolle"
+	},
+	{
+		"name": "Maastricht",
+		"lat": 50.8499,
+		"lon": 5.7059,
+		"provincie": "Limburg",
+		"gemeente": "Maastricht"
+	}
+]

@@ -1,21 +1,34 @@
 #!/bin/bash
-FORMAT_HTML=1
+
+_app() {
+  [ -n "$1" ] && [ -d "apps/$1" ] || _shake_err "usage: shake $TARGET <$(ls apps | paste -sd '|')>"
+}
 
 setup() {
-  i:venv
   i:npm_install
-  i:vendor htmx.org/dist/htmx.min.js
 }
 
 serve() {
-  i:serve_flask
+  _app "${1:-}"
+  npm run dev -w "apps/$1"
+}
+
+test() {
+  npm test
+}
+
+check() {
+  npm run check
+  npm run lint
 }
 
 build() {
-  i:build_css
+  npm run build
 }
 
 deploy() {
-  build
-  g:deploy
+  _app "${1:-}"
+  test || _shake_err "tests failed"
+  i:version
+  lift deploy "$1" && echo "Deployed $1"
 }

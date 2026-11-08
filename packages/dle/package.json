@@ -1,0 +1,17 @@
+{
+	"name": "dle",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts",
+		"./server": "./src/server/index.ts",
+		"./ui": "./src/ui/index.ts",
+		"./vite": "./vite.js",
+		"./styles.css": "./src/styles/base.css"
+	},
+	"scripts": {
+		"check": "svelte-check --tsconfig ./tsconfig.json",
+		"test": "vitest run"
+	}
+}

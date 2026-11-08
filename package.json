@@ -1,15 +1,29 @@
 {
-    "private": true,
-    "scripts": {
-        "build:css": "lightningcss --bundle --minify --browserslist static/styles/main.css -o static/styles/main.min.css"
-    },
-    "dependencies": {
-        "htmx.org": "^2.0.4"
-    },
-    "devDependencies": {
-        "lightningcss-cli": "^1"
-    },
-    "allowScripts": {
-        "lightningcss-cli@1.33.0": true
-    }
+	"name": "dles",
+	"private": true,
+	"type": "module",
+	"workspaces": [
+		"packages/*",
+		"apps/*"
+	],
+	"scripts": {
+		"build": "npm run build --workspaces --if-present",
+		"check": "npm run check --workspaces --if-present",
+		"test": "npm run test --workspaces --if-present",
+		"lint": "prettier --check .",
+		"format": "prettier --write ."
+	},
+	"devDependencies": {
+		"@sveltejs/adapter-node": "^6.0.1",
+		"@sveltejs/kit": "^3.1.1",
+		"@sveltejs/vite-plugin-svelte": "^7.3.1",
+		"@types/node": "^26.6.6",
+		"prettier": "^3.9.10",
+		"prettier-plugin-svelte": "^4.1.1",
+		"svelte": "^5.57.3",
+		"svelte-check": "^4.7.7",
+		"typescript": "^6.0.3",
+		"vite": "^8.3.5",
+		"vitest": "^5.0.5"
+	}
 }

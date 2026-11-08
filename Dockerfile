@@ -1,16 +1,28 @@
-FROM python:3.15
-
-RUN apt-get update && apt-get install -y locales \
-    && sed -i '/nl_NL.UTF-8/s/^# //g' /etc/locale.gen \
-    && locale-gen \
-    && update-locale LANG=nl_NL.UTF-8
-ENV LANG=nl_NL.UTF-8
-ENV LANGUAGE=nl_NL:nl
-ENV LC_ALL=nl_NL.UTF-8
-ENV TZ=Europe/Amsterdam
-
+FROM node:26-slim AS manifests
 WORKDIR /app
-COPY ./requirements.txt requirements.txt
-RUN pip install --no-cache-dir --upgrade -r requirements.txt
 COPY . .
-CMD ["gunicorn", "--bind", "0.0.0.0:4000", "app:app"]
+RUN find . -type f ! -name package.json ! -name package-lock.json ! -name .npmrc -delete
+
+FROM node:26-slim AS build
+WORKDIR /app
+COPY --from=manifests /app .
+RUN npm ci
+COPY . .
+RUN npm run build
+RUN for app in apps/*; do mkdir -p /out/$app && cp -r $app/build /out/$app/; done
+
+FROM node:26-slim
+WORKDIR /app
+ENV NODE_ENV=production
+ENV TZ=Europe/Amsterdam
+ENV HOST=0.0.0.0
+ENV PORT=4000
+ENV PROTOCOL_HEADER=x-forwarded-proto
+ENV HOST_HEADER=x-forwarded-host
+ENV IMAGE_CACHE_DIR=/data/images
+ENV APP=gemeentle
+COPY --from=build /out/apps apps
+RUN mkdir -p /data
+VOLUME ["/data"]
+EXPOSE 4000
+CMD ["sh", "-c", "exec node apps/$APP/build"]
