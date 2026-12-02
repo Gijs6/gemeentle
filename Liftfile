@@ -1,5 +1,5 @@
 registry: ghcr.io
-host: dec
+runner: dec
 services:
   - name: gemeentle
     image: gijs6/gemeentle

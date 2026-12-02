@@ -74,6 +74,7 @@ describe('Game.board', () => {
 		expect(board.status).toBe('won');
 		expect(board.answer).toBe('Alfa');
 		expect(board.mask).toBeNull();
+		expect(board.hints).toHaveLength(4);
 		expect(board.guesses.at(-1)).toEqual({ name: 'Alfa', correct: true, feedback: [] });
 	});
 

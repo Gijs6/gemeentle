@@ -5,11 +5,6 @@
 	const { config } = useDle();
 
 	const title = $derived(page.status === 404 ? 'Niet gevonden' : 'Er ging iets mis');
-	const description = $derived(
-		page.status === 404
-			? 'Deze pagina bestaat niet.'
-			: 'Er is iets misgegaan. Probeer het later opnieuw.'
-	);
 </script>
 
 <svelte:head>
@@ -19,7 +14,6 @@
 <main class="error">
 	<p class="code" aria-hidden="true">{page.status}</p>
 	<h2 class="title">{title}</h2>
-	<p class="description">{description}</p>
 	<a href="/" class="btn">Terug naar vandaag</a>
 </main>
 
@@ -50,12 +44,6 @@
 
 	.title {
 		font-size: var(--font-size-2xl);
-	}
-
-	.description {
-		margin: 0;
-		color: var(--color-muted);
-		max-width: 28rem;
 	}
 
 	.btn {

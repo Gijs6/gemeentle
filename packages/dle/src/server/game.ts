@@ -97,7 +97,7 @@ export class Game<E extends Entry = Entry> {
 		const { results, status } = this.play(guesses, answer);
 		const wrong = results.filter((g) => !g.correct).length;
 		const playing = status === 'playing';
-		const shown = (this.def.initialHints ?? 1) + wrong;
+		const shown = playing ? (this.def.initialHints ?? 1) + wrong : undefined;
 		const mask = this.def.mask ?? true;
 
 		return {

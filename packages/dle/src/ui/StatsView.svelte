@@ -30,8 +30,6 @@
 	</div>
 </dl>
 
-<p class="note">Een reeks telt alleen puzzels die je op de dag zelf hebt opgelost.</p>
-
 {#if stats.played}
 	<h3 class="heading">Aantal pogingen</h3>
 	<ol class="bars">
@@ -80,13 +78,6 @@
 			color: var(--color-muted);
 			line-height: 1.2;
 		}
-	}
-
-	.note {
-		margin: var(--spacing-sm) 0 0;
-		font-size: var(--font-size-xs);
-		color: var(--color-muted);
-		text-align: center;
 	}
 
 	.heading {
